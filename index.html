@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="REC Bus Transit" />
+  <meta name="description" content="REC Bijnor Smart Campus Bus Transit, Live Google Maps GPS Tracking, and RedBus-Style Seat Selection Portal" />
+  <title>REC Bijnor • Smart Bus Transit & Seat Booking</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231e1b4b'/%3E%3Crect x='14' y='16' width='36' height='30' rx='6' fill='%23f97316'/%3E%3Crect x='18' y='21' width='28' height='12' rx='2' fill='%23ffffff'/%3E%3Ccircle cx='22' cy='41' r='3' fill='%231e1b4b'/%3E%3Ccircle cx='42' cy='41' r='3' fill='%231e1b4b'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22REC%20Bijnor%20Bus%20Transit%22%2C%22short_name%22%3A%22REC%20Transit%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231e1b4b%22%2C%22theme_color%22%3A%22%231e1b4b%22%7D" />
+  <style>
+    :root {
+      --indigo-950: #1e1b4b;
+      --indigo-900: #312e81;
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+      --coral-600: #ea580c;
+      --coral-500: #f97316;
+      --coral-100: #ffedd5;
+      --coral-50: #fff7ed;
+      --teal-700: #0f766e;
+      --teal-600: #0d9488;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+      --rose-600: #e11d48;
+      --pink-100: #fce7f3;
+      --pink-600: #db2777;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --bg-outer: #e2e8f0;
+      --bg-shell: #f8fafc;
+      --card-bg: #ffffff;
+      --shadow-card: 0 6px 20px rgba(30, 27, 75, 0.06);
+      --shadow-float: 0 16px 36px rgba(30, 27, 75, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-outer);
+      color: var(--slate-800);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Mobile App Shell by default; Full-Screen Web Portal on Laptop/PC */
+    .app-frame {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-shell);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-float);
+      position: relative;
+      padding-bottom: 32px;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, var(--indigo-950) 0%, var(--indigo-900) 65%, #4c1d95 100%);
+      color: #ffffff;
+      padding: 18px 18px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 10px 25px rgba(30, 27, 75, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .college-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #c7d2fe;
+    }
+
+    .app-heading {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pc-badge {
+      display: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e0e7ff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .header-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(249, 115, 22, 0.22);
+      border: 1px solid rgba(251, 146, 60, 0.55);
+      color: #ffedd5;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .blink-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral-500);
+      animation: blink 1.6s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.25); }
+    }
+
+    .clock-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .seg-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 5px;
+      border-radius: 14px;
+      margin-top: 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: #e0e7ff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--indigo-950);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .content-wrap {
+      padding: 14px 15px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 1240px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: slideUp 0.2s ease;
+    }
+
+    .view-panel.active { display: flex; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dedicated PC / Laptop Full-Screen Multi-Column Portal */
+    @media (min-width: 920px) {
+      body { background: #eef2f6; }
+      .app-frame {
+        max-width: 100%;
+        box-shadow: none;
+        background: #f1f5f9;
+      }
+      .hero-header {
+        border-radius: 0;
+        padding: 18px 28px;
+      }
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .pc-badge { display: inline-block; }
+      .seg-nav {
+        margin-top: 0;
+        width: auto;
+        min-width: 490px;
+      }
+      .seg-btn {
+        font-size: 12.5px;
+        padding: 9px 14px;
+      }
+      .content-wrap { padding: 22px 28px 0; }
+      #view-buses.active {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        align-items: start;
+        gap: 20px;
+      }
+      #view-buses .desktop-full-span { grid-column: 1 / -1; }
+      #view-seats.active {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: start;
+        gap: 20px;
+      }
+      #view-gps.active {
+        display: grid;
+        grid-template-columns: 1.35fr 0.65fr;
+        align-items: start;
+        gap: 20px;
+      }
+      #view-team.active {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: 20px;
+      }
+    }
+
+    .corridor-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .corridor-strip::-webkit-scrollbar { display: none; }
+
+    .corridor-pill {
+      background: #ffffff;
+      border: 1.5px solid var(--indigo-100);
+      color: var(--indigo-900);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .corridor-pill.active {
+      background: var(--coral-500);
+      border-color: var(--coral-500);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+    }
+
+    .extra-bus-alert {
+      display: none;
+      background: linear-gradient(90deg, var(--teal-700), var(--teal-600));
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .extra-bus-alert.show { display: flex; }
+
+    .panel-card, .bus-spotlight, .gps-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--indigo-100);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bus-spotlight::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--coral-500), var(--indigo-600));
+    }
+
+    .spotlight-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .route-code-tag {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .live-eta-pill {
+      background: var(--coral-500);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .bus-main-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .bus-depart-time {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--indigo-950);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .bus-operator {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--coral-600);
+      margin-top: 5px;
+    }
+
+    .ticket-box {
+      text-align: right;
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      padding: 6px 11px;
+      border-radius: 11px;
+    }
+
+    .ticket-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--teal-700);
+    }
+
+    .ticket-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--slate-500);
+    }
+
+    .timeline-box {
+      margin-top: 14px;
+      background: var(--indigo-50);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--indigo-900);
+      margin-bottom: 8px;
+    }
+
+    .stops-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stop-node {
+      background: #ffffff;
+      border: 1px solid var(--indigo-100);
+      border-radius: 9px;
+      padding: 6px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--slate-700);
+      text-align: center;
+    }
+
+    .stop-node.origin {
+      border-color: var(--coral-500);
+      background: var(--coral-50);
+      color: var(--coral-600);
+    }
+
+    .stop-node small {
+      display: block;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--slate-400);
+      margin-top: 1px;
+    }
+
+    .occupancy-box { margin-top: 13px; }
+
+    .occ-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--slate-800);
+      margin-bottom: 5px;
+    }
+
+    .progress-rail {
+      width: 100%;
+      height: 9px;
+      background: var(--slate-100);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal-600), var(--indigo-600));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bus-meta-bar {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--slate-600);
+    }
+
+    .quick-seat-cta {
+      background: var(--indigo-950);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .gps-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gps-status-box {
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--slate-800);
+      margin-bottom: 10px;
+    }
+
+    .map-embed-wrap {
+      width: 100%;
+      height: 230px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--indigo-100);
+      background: #e2e8f0;
+    }
+
+    @media (min-width: 920px) {
+      .map-embed-wrap { height: 310px; }
+    }
+
+    .map-embed-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .gps-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .gps-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .gps-btn-primary { background: var(--indigo-600); color: #ffffff; }
+    .gps-btn-maps {
+      background: var(--teal-50);
+      color: var(--teal-700);
+      border: 1px solid var(--teal-100);
+    }
+
+    .bay-card {
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border: 1.5px solid #fdba74;
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bay-kicker {
+      display: inline-block;
+      background: var(--coral-500);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .bay-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--indigo-950);
+      margin-top: 6px;
+    }
+
+    .bay-sub {
+      font-size: 12px;
+      color: var(--slate-700);
+      margin-top: 2px;
+    }
+
+    .bay-action-row {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(251, 146, 60, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .board-btn {
+      background: var(--indigo-950);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .board-btn.active { background: var(--teal-600); }
+
+    /* RedBus-Inspired Seat Selection Deck */
+    .redbus-header-bar {
+      background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .seat-legend {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+      background: var(--bg-shell);
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .sw-avail { background: #ffffff; border: 1.5px solid var(--indigo-600); }
+    .sw-window { background: var(--amber-100); border: 1.5px solid var(--amber-500); }
+    .sw-ladies { background: var(--pink-100); border: 1.5px solid var(--pink-600); }
+    .sw-selected { background: var(--teal-600); border: 1.5px solid var(--teal-700); }
+
+    .window-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--amber-100);
+      border: 1px solid #fcd34d;
+      padding: 8px 12px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .bus-chassis {
+      background: #f8fafc;
+      border: 2.5px solid var(--slate-300);
+      border-radius: 28px 28px 16px 16px;
+      padding: 14px 12px 16px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .bus-windshield {
+      border-bottom: 2px dashed var(--slate-300);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--slate-500);
+    }
+
+    .entry-door-tag {
+      background: var(--teal-100);
+      color: var(--teal-700);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+    }
+
+    .driver-wheel {
+      background: var(--indigo-950);
+      color: #ffffff;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 10.5px;
+    }
+
+    .deck-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 24px 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .seat-row.rear-bench {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--slate-300);
+    }
+
+    .aisle-gap {
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--slate-400);
+    }
+
+    .seat-btn {
+      height: 40px;
+      border-radius: 8px 8px 5px 5px;
+      border: 1.5px solid var(--indigo-600);
+      background: #ffffff;
+      color: var(--indigo-950);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .seat-btn:active { transform: scale(0.94); }
+    .seat-btn.is-window { background: #fffbeb; border-color: var(--amber-500); }
+    .seat-btn.is-ladies { background: var(--pink-100); border-color: var(--pink-600); color: #9d174d; }
+    .seat-btn.is-booked {
+      background: var(--slate-200);
+      border-color: var(--slate-300);
+      color: var(--slate-400);
+      cursor: not-allowed;
+    }
+    .seat-btn.is-selected {
+      background: var(--teal-600) !important;
+      border-color: var(--teal-700) !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.35);
+    }
+    .seat-btn.dimmed { opacity: 0.28; }
+    .seat-type-tag { font-size: 8px; font-weight: 800; opacity: 0.85; }
+
+    .eticket-card {
+      background: #ffffff;
+      border: 2px dashed var(--teal-600);
+      border-radius: 18px;
+      padding: 15px;
+      display: none;
+    }
+
+    .eticket-card.show { display: block; }
+
+    .barcode-strip {
+      height: 28px;
+      margin-top: 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1e1b4b 0px,
+        #1e1b4b 2px,
+        transparent 2px,
+        transparent 5px,
+        #1e1b4b 5px,
+        #1e1b4b 8px,
+        transparent 8px,
+        transparent 10px
+      );
+      opacity: 0.85;
+      border-radius: 4px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--indigo-950);
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .pill-indigo { background: var(--indigo-100); color: var(--indigo-700); }
+    .pill-coral { background: var(--coral-100); color: var(--coral-600); }
+    .pill-teal { background: var(--teal-100); color: var(--teal-700); }
+
+    .bus-row {
+      background: var(--bg-shell);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .full-cta {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .cta-coral { background: var(--coral-500); }
+    .cta-teal { background: var(--teal-600); }
+    .cta-indigo { background: var(--indigo-950); }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-shell);
+      border: 1px solid var(--indigo-100);
+      border-radius: 12px;
+      padding: 8px 11px;
+      margin-bottom: 7px;
+    }
+
+    .member-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--indigo-900);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .member-input {
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--indigo-950);
+      width: 100%;
+      outline: none;
+    }
+
+    .member-role {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--coral-600);
+      white-space: nowrap;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--slate-500);
+      padding: 14px 10px 6px;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--indigo-950);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+      box-shadow: var(--shadow-float);
+    }
+
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Live Route Progress Bar (REC Bijnor -> Bijnor Stand) */
+    .route-progress-box {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid var(--indigo-100);
+      border-radius: 14px;
+      padding: 12px 13px 11px;
+    }
+
+    .route-prog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .route-prog-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--indigo-900);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .route-prog-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--teal-100);
+      color: var(--teal-700);
+      white-space: nowrap;
+    }
+
+    .route-track-wrap {
+      position: relative;
+      padding: 18px 8px 6px;
+    }
+
+    .route-track-rail {
+      position: relative;
+      height: 8px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .route-track-fill {
+      height: 100%;
+      width: 36%;
+      background: linear-gradient(90deg, var(--coral-500) 0%, var(--indigo-600) 60%, var(--teal-600) 100%);
+      border-radius: 999px;
+      transition: width 0.85s ease;
+    }
+
+    .route-stop-dot {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--slate-400);
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .route-stop-dot.passed {
+      border-color: var(--teal-600);
+      background: var(--teal-600);
+    }
+
+    .route-bus-pin {
+      position: absolute;
+      top: -20px;
+      left: 36%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.85s ease;
+      pointer-events: none;
+    }
+
+    .route-bus-bubble {
+      background: var(--indigo-950);
+      color: #ffffff;
+      font-size: 12px;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(30, 27, 75, 0.28);
+      animation: busBounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes busBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .route-endpoints {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--slate-700);
+    }
+
+    .route-endpoints .ep-left { text-align: left; color: var(--coral-600); }
+    .route-endpoints .ep-mid { text-align: center; color: var(--slate-500); font-weight: 700; }
+    .route-endpoints .ep-right { text-align: right; color: var(--teal-700); }
+    .route-endpoints small {
+      display: block;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--slate-400);
+    }
+
+    .route-prog-foot {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--indigo-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-600);
+    }
+
+    .mini-ctrl-btn {
+      background: #ffffff;
+      border: 1px solid var(--indigo-100);
+      color: var(--indigo-900);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-ctrl-btn:hover { background: var(--indigo-50); }
+
+    /* Conductor Pass ID Check-In Box */
+    .conductor-card {
+      border-left: 4px solid var(--indigo-600);
+    }
+
+    .conductor-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .conductor-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1.5px solid var(--slate-300);
+      border-radius: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--indigo-950);
+      background: var(--bg-shell);
+      outline: none;
+    }
+
+    .conductor-input:focus {
+      border-color: var(--indigo-600);
+      background: #ffffff;
+    }
+
+    .conductor-verify-btn {
+      background: var(--indigo-950);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .conductor-verify-btn:hover { background: var(--indigo-700); }
+
+    .sample-codes-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--slate-500);
+    }
+
+    .code-chip-btn {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border: 1px solid var(--indigo-100);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .conductor-result {
+      margin-top: 10px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      display: none;
+    }
+
+    .conductor-result.show { display: block; }
+    .conductor-result.valid {
+      background: var(--teal-50);
+      border: 1.5px solid var(--teal-600);
+      color: var(--slate-800);
+    }
+    .conductor-result.duplicate {
+      background: var(--amber-100);
+      border: 1.5px solid var(--amber-500);
+      color: #78350f;
+    }
+    .conductor-result.invalid {
+      background: #fff1f2;
+      border: 1.5px solid var(--rose-600);
+      color: #881337;
+    }
+
+    /* Digital Student Monthly Pass (MST) Card */
+    .mst-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-float);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .mst-card::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.28) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .mst-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mst-kicker {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c7d2fe;
+    }
+
+    .mst-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .mst-status-pill {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.6);
+      color: #d1fae5;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mst-body {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 11px 12px;
+      backdrop-filter: blur(6px);
+      position: relative;
+      z-index: 1;
+    }
+
+    .mst-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px 10px;
+    }
+
+    .mst-field-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #c7d2fe;
+    }
+
+    .mst-field-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 1px;
+      word-break: break-word;
+    }
+
+    .mst-route-row {
+      grid-column: 1 / -1;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.22);
+    }
+
+    .mst-footer {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mst-barcode {
+      height: 22px;
+      flex: 1;
+      border-radius: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.9) 0px,
+        rgba(255, 255, 255, 0.9) 2px,
+        transparent 2px,
+        transparent 5px,
+        rgba(255, 255, 255, 0.9) 5px,
+        rgba(255, 255, 255, 0.9) 7px,
+        transparent 7px,
+        transparent 10px
+      );
+    }
+
+    .mst-btn {
+      background: #ffffff;
+      color: var(--indigo-950);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mst-edit-panel {
+      display: none;
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mst-edit-panel.show { display: block; }
+
+    .mst-edit-input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--indigo-950);
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 3px;
+      margin-bottom: 7px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-frame">
+    <header class="hero-header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div>
+            <div class="college-kicker">Rajkiya Engineering College, Bijnor • AID151</div>
+            <h1 class="app-heading">
+              <span>🚌 REC Bus Transit</span>
+              <span class="pc-badge">PC & Mobile Web Portal</span>
+            </h1>
+          </div>
+          <div class="header-badges">
+            <div class="status-chip">
+              <span class="blink-dot"></span>
+              <span>GPS & BAY 1 LIVE</span>
+            </div>
+            <div id="clockDisplay" class="clock-chip">--:-- --</div>
+          </div>
+        </div>
+
+        <nav class="seg-nav">
+          <button type="button" class="seg-btn active" id="tabBtn-buses" onclick="openTab('buses')">🚌 Live Buses</button>
+          <button type="button" class="seg-btn" id="tabBtn-seats" onclick="openTab('seats')">💺 Select Seat</button>
+          <button type="button" class="seg-btn" id="tabBtn-gps" onclick="openTab('gps')">📍 Live GPS Map</button>
+          <button type="button" class="seg-btn" id="tabBtn-team" onclick="openTab('team')">👥 Group & Demo</button>
+        </nav>
+      </div>
+    </header>
+
+    <div id="toastBar" class="toast-bar">Updated</div>
+
+    <main class="content-wrap">
+
+      <!-- VIEW 1: LIVE BUSES & BOARDING -->
+      <div id="view-buses" class="view-panel active">
+        <div class="corridor-strip desktop-full-span">
+          <button type="button" class="corridor-pill active" onclick="filterCorridor('ALL', this)">All Routes</button>
+          <button type="button" class="corridor-pill" onclick="filterCorridor('Bijnor', this)">Bijnor Bus Stand (₹15)</button>
+          <button type="button" class="corridor-pill" onclick="filterCorridor('Chandpur', this)">Chandpur / Haldaur (₹25)</button>
+          <button type="button" class="corridor-pill" onclick="filterCorridor('Najibabad', this)">Najibabad / Kiratpur (₹30)</button>
+        </div>
+
+        <div id="extraBusBanner" class="extra-bus-alert desktop-full-span">
+          <span>🚨 25+ Students at Bus Bay: Extra UPSRTC Shuttle requested!</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <section class="bus-spotlight">
+            <div class="spotlight-top">
+              <span class="route-code-tag" id="busCodeTag">ROUTE B-101 • UPSRTC SHUTTLE</span>
+              <span class="live-eta-pill" id="busEtaPill">ETA 4 MIN</span>
+            </div>
+
+            <div class="bus-main-row">
+              <div>
+                <div class="bus-depart-time" id="busDepartTime">04:45 PM</div>
+                <div class="bus-operator" id="busOperator">Bijnor Roadways • Platform Bay 1</div>
+              </div>
+              <div class="ticket-box">
+                <div class="ticket-price" id="busTicketPrice">₹15</div>
+                <div class="ticket-sub">Student Fare</div>
+              </div>
+            </div>
+
+            <div class="timeline-box">
+              <div class="timeline-header">
+                <span>ROUTE STOPS & CORRIDOR</span>
+                <span id="busDistance">24 km • ~35 mins</span>
+              </div>
+              <div class="stops-track" id="stopsTrack"></div>
+            </div>
+
+            <div class="route-progress-box">
+              <div class="route-prog-head">
+                <span class="route-prog-title">
+                  <span class="blink-dot" style="background:#0d9488;"></span>
+                  <span id="routeProgHeader">LIVE ROUTE PROGRESS • REC BIJNOR → BIJNOR STAND</span>
+                </span>
+                <span class="route-prog-badge" id="routeProgBadge">36% • En Route</span>
+              </div>
+
+              <div class="route-track-wrap">
+                <div class="route-bus-pin" id="routeBusPin" style="left: 36%;">
+                  <span class="route-bus-bubble">🚌</span>
+                </div>
+                <div class="route-track-rail">
+                  <div class="route-track-fill" id="routeTrackFill" style="width: 36%;"></div>
+                  <span class="route-stop-dot passed" style="left: 0%;"></span>
+                  <span class="route-stop-dot" id="routeMidDot" style="left: 50%;"></span>
+                  <span class="route-stop-dot" id="routeEndDot" style="left: 100%;"></span>
+                </div>
+              </div>
+
+              <div class="route-endpoints">
+                <div class="ep-left" id="routeOriginLabel">REC Bijnor<small>0 km • Origin</small></div>
+                <div class="ep-mid" id="routeMidLabel">Haldaur<small>12 km • Midpoint</small></div>
+                <div class="ep-right" id="routeDestLabel">Bijnor Stand<small>24 km • Dest</small></div>
+              </div>
+
+              <div class="route-prog-foot">
+                <span id="routeProgDetail">8.6 / 24 km covered • Next: Haldaur</span>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="mini-ctrl-btn" id="routeToggleBtn" onclick="toggleRouteMotion()">⏸ Pause</button>
+                  <button type="button" class="mini-ctrl-btn" onclick="restartRouteProgress()">↺ Restart</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="occupancy-box">
+              <div class="occ-row">
+                <span id="seatText">30 Seats Available (of 42)</span>
+                <span style="color:#0d9488;">Window Seats Open</span>
+              </div>
+              <div class="progress-rail">
+                <div class="progress-fill" id="seatFill" style="width: 28%;"></div>
+              </div>
+            </div>
+
+            <div class="bus-meta-bar">
+              <span>🚌 Bus: <strong id="busPlate" style="color:#1e1b4b;">UP-20-BT-2104</strong></span>
+              <button type="button" class="quick-seat-cta" onclick="openTab('seats')">💺 Pick Window / Aisle Seat →</button>
+            </div>
+          </section>
+
+          <section class="bay-card">
+            <span class="bay-kicker">Highway Safety & Crowd Meter</span>
+            <h2 class="bay-title">REC Main Gate • Bus Bay 1 (Jaleelpur Road)</h2>
+            <p class="bay-sub">
+              Stand behind the yellow bay line; reserve your window or aisle seat online before boarding.
+            </p>
+
+            <div class="bay-action-row">
+              <div>
+                <div style="font-size:11px; font-weight:700; color:#475569;">Students at Bus Bay:</div>
+                <div style="font-size:19px; font-weight:900; color:#1e1b4b;"><span id="queueNum">18</span> Waiting</div>
+              </div>
+              <button type="button" id="queueBtn" class="board-btn" onclick="toggleBusQueue()">
+                ✋ Check-In at Bay 1
+              </button>
+            </div>
+          </section>
+
+          <!-- CONDUCTOR PASS ID CHECK-IN BOX -->
+          <section class="panel-card conductor-card">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">🎫 Conductor Pass ID Check-In</h3>
+                <div style="font-size:11px; color:#64748b;">Verify E-Boarding &amp; MST pass codes at Bay 1</div>
+              </div>
+              <span class="pill pill-indigo" id="conductorVerifiedCount">0 Checked-In</span>
+            </div>
+
+            <div class="conductor-input-row">
+              <input type="text" id="conductorPassInput" class="conductor-input" placeholder="Enter Pass ID (e.g. REC-8492)"
+                onkeydown="if(event.key==='Enter') verifyConductorPass()" />
+              <button type="button" class="conductor-verify-btn" onclick="verifyConductorPass()">
+                ✓ Verify
+              </button>
+            </div>
+
+            <div class="sample-codes-row">
+              <span>Quick test:</span>
+              <button type="button" class="code-chip-btn" onclick="fillAndVerifyPass('REC-8492')">REC-8492</button>
+              <button type="button" class="code-chip-btn" onclick="fillAndVerifyPass('REC-3105')">REC-3105</button>
+              <button type="button" class="code-chip-btn" onclick="fillAndVerifyPass('MST-8492')">MST-8492</button>
+            </div>
+
+            <div id="conductorResultBox" class="conductor-result"></div>
+          </section>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <section class="gps-card">
+            <div class="gps-header">
+              <div>
+                <div class="panel-title">📍 Live Google Maps Corridor</div>
+                <div style="font-size:11px; color:#64748b;" id="miniMapSubtitle">REC Bijnor (Chandpur) → Bijnor Bus Stand</div>
+              </div>
+              <button type="button" class="pill pill-indigo" style="border:none; cursor:pointer;" onclick="openTab('gps')">Full GPS →</button>
+            </div>
+            <div class="map-embed-wrap" style="height:190px;">
+              <iframe id="miniMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=Rajkiya+Engineering+College+Bijnor+Chandpur&t=&z=14&ie=UTF8&iwloc=&output=embed">
+              </iframe>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-head">
+              <h3 class="panel-title">Upcoming Campus Buses</h3>
+              <span class="pill pill-teal" id="upcomingLabel">3 Scheduled</span>
+            </div>
+            <div id="upcomingList"></div>
+          </section>
+
+          <!-- DIGITAL STUDENT MONTHLY PASS (MST) CARD -->
+          <section class="mst-card" id="mstPassCard">
+            <div class="mst-top">
+              <div>
+                <div class="mst-kicker">UPSRTC • REC BIJNOR STUDENT CONCESSION</div>
+                <h3 class="mst-title">🪪 Digital Student Monthly Pass (MST)</h3>
+              </div>
+              <span class="mst-status-pill" id="mstValidityBadge">ACTIVE • DEC 2026</span>
+            </div>
+
+            <div class="mst-body">
+              <div class="mst-grid">
+                <div>
+                  <div class="mst-field-label">Student Name</div>
+                  <div class="mst-field-val" id="mstNameVal">Ansh Kumar Khobyan</div>
+                </div>
+                <div>
+                  <div class="mst-field-label">Branch &amp; Year</div>
+                  <div class="mst-field-val" id="mstBranchVal">Electrical Engg (EE) • 1st Yr</div>
+                </div>
+                <div>
+                  <div class="mst-field-label">MST Pass Code</div>
+                  <div class="mst-field-val" style="font-family:ui-monospace, monospace;" id="mstCodeVal">MST-8492</div>
+                </div>
+                <div>
+                  <div class="mst-field-label">Valid Through</div>
+                  <div class="mst-field-val" id="mstExpiryVal">31 Dec 2026 • ₹350/mo</div>
+                </div>
+                <div class="mst-route-row">
+                  <div class="mst-field-label">Approved Monthly Route</div>
+                  <div class="mst-field-val" id="mstRouteVal">REC Bijnor ⇄ Bijnor Bus Stand (Route B-101)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mst-footer">
+              <div class="mst-barcode" title="MST Digital Barcode"></div>
+              <button type="button" class="mst-btn" onclick="toggleMstEdit()">✏️ Edit</button>
+              <button type="button" class="mst-btn" style="background:#f97316; color:#ffffff;" onclick="fillAndVerifyPass(mstData.code)">✓ Check-In MST</button>
+            </div>
+
+            <div class="mst-edit-panel" id="mstEditPanel">
+              <div style="font-size:10.5px; font-weight:800; color:#e0e7ff; margin-bottom:6px;">Update Student MST Details</div>
+              <label style="font-size:10px; font-weight:700; color:#c7d2fe;">Student Name</label>
+              <input type="text" id="mstNameInput" class="mst-edit-input" value="Ansh Kumar Khobyan" />
+              <label style="font-size:10px; font-weight:700; color:#c7d2fe;">Branch</label>
+              <input type="text" id="mstBranchInput" class="mst-edit-input" value="Electrical Engg (EE) • 1st Yr" />
+              <label style="font-size:10px; font-weight:700; color:#c7d2fe;">Monthly Route</label>
+              <select id="mstRouteInput" class="mst-edit-input">
+                <option value="REC Bijnor ⇄ Bijnor Bus Stand (Route B-101)">REC Bijnor ⇄ Bijnor Bus Stand (Route B-101)</option>
+                <option value="REC Bijnor ⇄ Chandpur Town (Route C-204)">REC Bijnor ⇄ Chandpur Town (Route C-204)</option>
+                <option value="REC Bijnor ⇄ Najibabad Stand (Route N-302)">REC Bijnor ⇄ Najibabad Stand (Route N-302)</option>
+                <option value="REC Bijnor ⇄ Bijnor Rly Station (Route B-105)">REC Bijnor ⇄ Bijnor Rly Station (Route B-105)</option>
+              </select>
+              <button type="button" class="mst-btn" style="width:100%; background:#0d9488; color:#ffffff; padding:8px;" onclick="saveMstDetails()">
+                💾 Save MST Card
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 2: REDBUS-INSPIRED DEDICATED SEAT SELECTION -->
+      <div id="view-seats" class="view-panel">
+        <section class="panel-card">
+          <div class="redbus-header-bar">
+            <div>
+              <div style="font-size:10px; font-weight:800; letter-spacing:0.06em; opacity:0.9;">REDBUS-STYLE SEAT MAP</div>
+              <div style="font-size:15px; font-weight:900;" id="seatDeckBusTitle">Route B-101 • 04:45 PM</div>
+            </div>
+            <select id="seatBusSelector" onchange="switchSeatBus(this.value)" style="background:#ffffff; color:#1e1b4b; border:none; border-radius:9px; padding:6px 9px; font-size:11.5px; font-weight:800;">
+              <option value="0">B-101 (Bijnor ₹15)</option>
+              <option value="1">C-204 (Chandpur ₹25)</option>
+              <option value="2">N-302 (Najibabad ₹30)</option>
+              <option value="3">B-105 (Rly Stn ₹20)</option>
+            </select>
+          </div>
+
+          <div class="seat-legend">
+            <div class="legend-item"><span class="swatch sw-window"></span>Window (W)</div>
+            <div class="legend-item"><span class="swatch sw-avail"></span>Aisle (A)</div>
+            <div class="legend-item"><span class="swatch sw-ladies"></span>Ladies</div>
+            <div class="legend-item"><span class="swatch sw-selected"></span>Selected</div>
+          </div>
+
+          <div class="window-filter-bar">
+            <span>🪟 Prefer Window Seat?</span>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="windowOnlyToggle" onchange="renderSeatDeck()" />
+              <span>Highlight Window Only</span>
+            </label>
+          </div>
+
+          <div class="bus-chassis">
+            <div class="bus-windshield">
+              <span class="entry-door-tag">🚪 Front Entry</span>
+              <span>FRONT OF BUS</span>
+              <span class="driver-wheel">🎡 Driver</span>
+            </div>
+            <div class="deck-grid" id="seatDeckGrid"></div>
+          </div>
+        </section>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <section class="panel-card">
+            <div class="panel-head">
+              <h3 class="panel-title">🎟️ Your Seat Selection</h3>
+              <span class="pill pill-coral" id="selectedSeatBadge">0 Seats</span>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:12px; margin-bottom:12px;">
+              <div style="font-size:11.5px; color:#64748b;">Selected Seat(s) & Position:</div>
+              <div style="font-size:16px; font-weight:900; color:#1e1b4b; margin-top:2px;" id="selectedSeatSummary">
+                Tap any open Window (W) or Aisle (A) seat
+              </div>
+              <div style="font-size:12px; font-weight:700; color:#0f766e; margin-top:6px;" id="selectedFareSummary">
+                Total Fare: ₹0
+              </div>
+            </div>
+
+            <div style="margin-bottom:11px;">
+              <label style="font-size:11.5px; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Student Name / Branch:</label>
+              <input type="text" id="passengerNameInput" value="Ansh Kumar Khobyan (EE-1st Yr)"
+                style="width:100%; padding:9px 11px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:12.5px; font-weight:700; color:#1e1b4b;" />
+            </div>
+
+            <button type="button" class="full-cta cta-teal" onclick="confirmSeatBooking()">
+              ✅ Confirm Seat & Generate Boarding Pass
+            </button>
+          </section>
+
+          <section class="eticket-card" id="confirmedTicketCard">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; font-weight:900; color:#0f766e; letter-spacing:0.05em;">REC BIJNOR E-BOARDING PASS</span>
+              <span class="pill pill-teal">CONFIRMED</span>
+            </div>
+            <div style="font-size:18px; font-weight:900; color:#1e1b4b; margin-top:6px;" id="ticketSeatBig">
+              Seat 2A (Window)
+            </div>
+            <div style="font-size:12px; color:#475569; margin-top:3px;" id="ticketRouteLine">
+              Route B-101 • REC Gate → Bijnor Stand • UP-20-BT-2104
+            </div>
+            <div style="font-size:11.5px; font-weight:700; color:#1e1b4b; margin-top:5px;" id="ticketPassengerLine">
+              Passenger: Ansh Kumar Khobyan • Paid ₹15
+            </div>
+            <div class="barcode-strip"></div>
+            <div style="text-align:center; font-size:10px; font-weight:700; color:#64748b; margin-top:4px;" id="ticketIdCode">
+              PASS ID: REC-8492 • Show to Conductor at Bay 1
+            </div>
+            <button type="button" class="full-cta cta-indigo" style="margin-top:9px; padding:9px; font-size:11.5px;" onclick="verifyLastBookedPass()">
+              🎫 Check-In This Pass at Conductor Box →
+            </button>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 3: LIVE GPS CONNECT WITH GOOGLE MAPS -->
+      <div id="view-gps" class="view-panel">
+        <section class="gps-card">
+          <div class="gps-header">
+            <div>
+              <h3 class="panel-title">🗺️ Live Google Maps Route & Bus GPS</h3>
+              <div style="font-size:11.5px; color:#64748b;" id="fullMapRouteText">
+                Corridor: REC Bijnor (Jaleelpur Road, Chandpur) → Bijnor Bus Stand
+              </div>
+            </div>
+            <span class="pill pill-teal" id="gpsLiveTag">GPS READY</span>
+          </div>
+
+          <div class="gps-status-box">
+            <div style="font-weight:900; color:#0f766e;" id="userGpsHeading">📡 Live Student & Bus Telemetry</div>
+            <div style="font-size:11.5px; color:#334155; margin-top:2px;" id="userGpsCoords">
+              Bus Bay 1 Anchor: 29.1322° N, 78.2466° E • Bus is 1.4 km away (Approaching Gate)
+            </div>
+          </div>
+
+          <div class="map-embed-wrap">
+            <iframe id="fullMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=Rajkiya+Engineering+College+Bijnor+Chandpur&t=&z=14&ie=UTF8&iwloc=&output=embed">
+            </iframe>
+          </div>
+
+          <div class="gps-btn-row">
+            <button type="button" class="gps-btn gps-btn-primary" onclick="connectRealGps()">
+              📍 Connect My Live Phone/PC GPS
+            </button>
+            <a id="externalGoogleMapsLink" class="gps-btn gps-btn-maps" target="_blank" rel="noopener"
+              href="https://www.google.com/maps/dir/?api=1&origin=Rajkiya+Engineering+College+Bijnor+Chandpur&destination=Bijnor+Bus+Stand&travelmode=driving">
+              🧭 Open in Google Maps App ↗
+            </a>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3 class="panel-title">🛰️ Live Bus Telemetry</h3>
+            <span class="pill pill-coral">Real-Time</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px;">
+            <div style="background:#f8fafc; padding:10px; border-radius:11px; border:1px solid #e2e8f0;">
+              <div style="color:#64748b; font-size:11px;">Active Bus Location</div>
+              <strong style="color:#1e1b4b;" id="gpsBusLocationText">En Route: REC Bijnor → Bijnor Stand (8.6 km)</strong>
+            </div>
+            <div style="background:#f8fafc; padding:10px; border-radius:11px; border:1px solid #e2e8f0;">
+              <div style="color:#64748b; font-size:11px;">Live Speed &amp; Route Progress</div>
+              <strong style="color:#0d9488;" id="gpsBusSpeedText">38 km/h • 36% Completed</strong>
+            </div>
+            <div style="background:#f8fafc; padding:10px; border-radius:11px; border:1px solid #e2e8f0;">
+              <div style="color:#64748b; font-size:11px;">Switch Map Destination</div>
+              <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+                <button type="button" class="corridor-pill" onclick="setMapDestination('Bijnor Bus Stand')">→ Bijnor Bus Stand (₹15)</button>
+                <button type="button" class="corridor-pill" onclick="setMapDestination('Chandpur Bijnor')">→ Chandpur Town (₹25)</button>
+                <button type="button" class="corridor-pill" onclick="setMapDestination('Najibabad Bus Stand')">→ Najibabad Stand (₹30)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 4: 7-MEMBER GROUP ROSTER & PRESENTATION SIMULATOR -->
+      <div id="view-team" class="view-panel">
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3 class="panel-title">👥 AID151 Group Roster (7 Members)</h3>
+            <span class="pill pill-indigo">Tap Name to Edit</span>
+          </div>
+          <div id="memberList"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3 class="panel-title">🎛️ Live Presentation Simulator</h3>
+            <span class="pill pill-coral">Demo Controls</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" class="full-cta cta-coral" onclick="triggerBusSurge()">
+              👥 Simulate 4:30 PM Rush (+8 Students at Bay)
+            </button>
+            <button type="button" class="full-cta cta-teal" onclick="departBus()">
+              🚌 Depart Current Bus & Load Next Route
+            </button>
+            <button type="button" class="full-cta cta-indigo" onclick="resetAllDemo()">
+              ↺ Reset All Seats, GPS & Queue
+            </button>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <footer class="footer-note">
+      AID151 Design Thinking & Innovation • Rajkiya Engineering College, Bijnor<br />
+      Smart Bus Transit • Live Google Maps GPS • RedBus-Style Seat Selection
+    </footer>
+  </div>
+
+  <script>
+    const DEFAULT_TEAM = [
+      { name: "Ansh Kumar Khobyan", role: "Lead Developer & UI" },
+      { name: "Teammate 2 (Tap to edit)", role: "GPS & Route Mapping" },
+      { name: "Teammate 3 (Tap to edit)", role: "Field Survey" },
+      { name: "Teammate 4 (Tap to edit)", role: "Physical Model" },
+      { name: "Teammate 5 (Tap to edit)", role: "User Testing" },
+      { name: "Teammate 6 (Tap to edit)", role: "Data & Fares" },
+      { name: "Teammate 7 (Tap to edit)", role: "Presentation" }
+    ];
+
+    const BUS_DATA = [
+      {
+        code: "ROUTE B-101",
+        operator: "Bijnor Roadways • Platform Bay 1",
+        time: "04:45 PM",
+        fareNum: 15,
+        fare: "₹15",
+        corridor: "Bijnor",
+        routeLabel: "REC Bijnor → Haldaur → Bijnor Stand",
+        dist: "24 km • ~35 mins",
+        totalKm: 24,
+        stops: [
+          { name: "REC Bijnor", sub: "Bay 1 Gate", origin: true },
+          { name: "Haldaur", sub: "+14 mins" },
+          { name: "Bijnor Stand", sub: "+35 mins" }
+        ],
+        plate: "UP-20-BT-2104",
+        booked: ["1A", "1B", "2C", "3D", "4A", "5B", "6C", "7D", "8A", "9B", "10C", "10E"],
+        ladies: ["2A", "2B", "3A", "3B"]
+      },
+      {
+        code: "ROUTE C-204",
+        operator: "UPSRTC Express • Platform Bay 1",
+        time: "05:00 PM",
+        fareNum: 25,
+        fare: "₹25",
+        corridor: "Chandpur",
+        routeLabel: "REC Bijnor → Eidgah → Chandpur",
+        dist: "6 km • ~15 mins",
+        totalKm: 6,
+        stops: [
+          { name: "REC Bijnor", sub: "Bay 1", origin: true },
+          { name: "Eidgah Mor", sub: "+6 mins" },
+          { name: "Chandpur", sub: "+15 mins" }
+        ],
+        plate: "UP-20-BT-3318",
+        booked: ["1C", "2D", "4B", "5A", "6D", "8C", "9A", "10B"],
+        ladies: ["1A", "1B", "2A", "2B"]
+      },
+      {
+        code: "ROUTE N-302",
+        operator: "City Link Bus • Platform Bay 2",
+        time: "05:15 PM",
+        fareNum: 30,
+        fare: "₹30",
+        corridor: "Najibabad",
+        routeLabel: "REC Bijnor → Bijnor → Najibabad",
+        dist: "48 km • ~65 mins",
+        totalKm: 48,
+        stops: [
+          { name: "REC Bijnor", sub: "Bay 2", origin: true },
+          { name: "Bijnor", sub: "+35 mins" },
+          { name: "Najibabad", sub: "+65 mins" }
+        ],
+        plate: "UP-20-AT-7890",
+        booked: ["1D", "3C", "4D", "5C", "7A", "7B", "8D", "9C", "10A", "10F"],
+        ladies: ["2A", "2B", "3A", "3B"]
+      },
+      {
+        code: "ROUTE B-105",
+        operator: "Campus Special • Platform Bay 1",
+        time: "05:30 PM",
+        fareNum: 20,
+        fare: "₹20",
+        corridor: "Bijnor",
+        routeLabel: "REC Bijnor → Bijnor Stand → Rly Station",
+        dist: "26 km • ~40 mins",
+        totalKm: 26,
+        stops: [
+          { name: "REC Bijnor", sub: "Bay 1", origin: true },
+          { name: "Bijnor Stand", sub: "+34 mins" },
+          { name: "Rly Station", sub: "+40 mins" }
+        ],
+        plate: "UP-20-BT-4091",
+        booked: ["1A", "2D", "5D", "6A", "9D"],
+        ladies: ["1B", "2B", "3A", "3B"]
+      }
+    ];
+
+    const DEFAULT_MST = {
+      code: "MST-8492",
+      name: "Ansh Kumar Khobyan",
+      branch: "Electrical Engg (EE) • 1st Yr",
+      route: "REC Bijnor ⇄ Bijnor Bus Stand (Route B-101)",
+      validMonth: "ACTIVE • DEC 2026",
+      expiryText: "31 Dec 2026 • ₹350/mo"
+    };
+
+    function createInitialPassRegistry() {
+      return {
+        "REC-8492": {
+          code: "REC-8492",
+          passenger: "Ansh Kumar Khobyan (EE-1st Yr)",
+          route: "ROUTE B-101 • REC Bijnor → Bijnor Stand",
+          seat: "2A (Window)",
+          fare: "₹15 Paid",
+          type: "E-Boarding Pass",
+          checkedInAt: null
+        },
+        "REC-BUS-8492": {
+          code: "REC-BUS-8492",
+          passenger: "Ansh Kumar Khobyan (EE-1st Yr)",
+          route: "ROUTE B-101 • REC Bijnor → Bijnor Stand",
+          seat: "2A (Window)",
+          fare: "₹15 Paid",
+          type: "E-Boarding Pass",
+          checkedInAt: null
+        },
+        "REC-3105": {
+          code: "REC-3105",
+          passenger: "Priya Sharma (CSE-2nd Yr)",
+          route: "ROUTE B-101 • REC Bijnor → Bijnor Stand",
+          seat: "3A (Window • Ladies)",
+          fare: "₹15 Paid",
+          type: "E-Boarding Pass",
+          checkedInAt: null
+        },
+        "REC-5520": {
+          code: "REC-5520",
+          passenger: "Rohit Verma (CE-3rd Yr)",
+          route: "ROUTE C-204 • REC Bijnor → Chandpur",
+          seat: "4C (Aisle)",
+          fare: "₹25 Paid",
+          type: "E-Boarding Pass",
+          checkedInAt: null
+        },
+        "MST-8492": {
+          code: "MST-8492",
+          passenger: `${DEFAULT_MST.name} (${DEFAULT_MST.branch})`,
+          route: DEFAULT_MST.route,
+          seat: "Monthly Concession Pass",
+          fare: "Monthly MST Active",
+          type: "Student Monthly Pass (MST)",
+          checkedInAt: null
+        }
+      };
+    }
+
+    let mstData = { ...DEFAULT_MST };
+    let passRegistry = createInitialPassRegistry();
+
+    let state = {
+      busIdx: 0,
+      seatBusIdx: 0,
+      corridor: "ALL",
+      eta: 4,
+      queueCount: 18,
+      joinedQueue: false,
+      selectedSeats: [],
+      routeProgress: 36,
+      routePlaying: true,
+      routePauseTicks: 0,
+      lastBookedPassId: "REC-8492",
+      verifiedCount: 0,
+      buses: JSON.parse(JSON.stringify(BUS_DATA))
+    };
+
+    let teamMembers = JSON.parse(localStorage.getItem("rec_bus_team_v2") || "null") || JSON.parse(JSON.stringify(DEFAULT_TEAM));
+
+    function notify(msg) {
+      const t = document.getElementById("toastBar");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function updateClock() {
+      document.getElementById("clockDisplay").textContent = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getOpenSeatCount(bus) {
+      return 42 - bus.booked.length;
+    }
+
+    function getActiveSpotlightBus() {
+      const visible = state.buses
+        .map((b, idx) => ({ ...b, origIdx: idx }))
+        .filter(b => state.corridor === "ALL" || b.corridor === state.corridor);
+      const current = state.corridor === "ALL"
+        ? (visible[state.busIdx % visible.length] || { ...state.buses[state.busIdx], origIdx: state.busIdx })
+        : (visible[0] || { ...state.buses[state.busIdx], origIdx: state.busIdx });
+      return { visible, current };
+    }
+
+    function renderRouteProgress(current) {
+      const bus = current || getActiveSpotlightBus().current;
+      const pct = Math.max(0, Math.min(100, state.routeProgress));
+      const totalKm = bus.totalKm || 24;
+      const coveredKm = ((pct / 100) * totalKm).toFixed(1);
+      const originName = bus.stops[0] ? bus.stops[0].name : "REC Bijnor";
+      const midName = bus.stops[1] ? bus.stops[1].name : "Haldaur";
+      const destName = bus.stops[2] ? bus.stops[2].name : "Bijnor Stand";
+
+      document.getElementById("routeProgHeader").textContent =
+        `LIVE ROUTE PROGRESS • ${originName.toUpperCase()} → ${destName.toUpperCase()}`;
+
+      let statusLabel = "En Route";
+      let nextText = `Next: ${midName}`;
+      if (pct === 0) {
+        statusLabel = "At Bay 1";
+        nextText = `Departing ${originName}`;
+      } else if (pct >= 100) {
+        statusLabel = "Arrived";
+        nextText = `Reached ${destName}`;
+      } else if (pct >= 50) {
+        statusLabel = "Past Midpoint";
+        nextText = `Approaching ${destName}`;
+      }
+
+      document.getElementById("routeProgBadge").textContent = `${pct}% • ${statusLabel}`;
+      document.getElementById("routeTrackFill").style.width = `${pct}%`;
+      document.getElementById("routeBusPin").style.left = `${pct}%`;
+      document.getElementById("routeMidDot").classList.toggle("passed", pct >= 50);
+      document.getElementById("routeEndDot").classList.toggle("passed", pct >= 100);
+
+      document.getElementById("routeOriginLabel").innerHTML =
+        `${escapeHtml(originName)}<small>0 km • Origin</small>`;
+      document.getElementById("routeMidLabel").innerHTML =
+        `${escapeHtml(midName)}<small>${(totalKm / 2).toFixed(0)} km • Midpoint</small>`;
+      document.getElementById("routeDestLabel").innerHTML =
+        `${escapeHtml(destName)}<small>${totalKm} km • Dest</small>`;
+
+      document.getElementById("routeProgDetail").textContent =
+        `${coveredKm} / ${totalKm} km covered • ${nextText}`;
+
+      const toggleBtn = document.getElementById("routeToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = state.routePlaying ? "⏸ Pause" : "▶ Live";
+      }
+
+      const gpsLoc = document.getElementById("gpsBusLocationText");
+      const gpsSpeed = document.getElementById("gpsBusSpeedText");
+      if (gpsLoc && gpsSpeed) {
+        gpsLoc.textContent = `${statusLabel}: ${originName} → ${destName} (${coveredKm} / ${totalKm} km)`;
+        gpsSpeed.textContent = pct >= 100
+          ? `0 km/h • Arrived at ${destName}`
+          : `38 km/h • ${pct}% Completed`;
+      }
+    }
+
+    function tickRouteProgress() {
+      if (!state.routePlaying) return;
+      if (state.routeProgress >= 100) {
+        state.routePauseTicks += 1;
+        if (state.routePauseTicks >= 2) {
+          state.routeProgress = 0;
+          state.routePauseTicks = 0;
+        }
+      } else {
+        state.routeProgress = Math.min(100, state.routeProgress + 4);
+      }
+      renderRouteProgress();
+    }
+
+    function toggleRouteMotion() {
+      state.routePlaying = !state.routePlaying;
+      renderRouteProgress();
+      notify(state.routePlaying ? "Live bus route tracking resumed" : "Route progress paused");
+    }
+
+    function restartRouteProgress() {
+      state.routeProgress = 0;
+      state.routePauseTicks = 0;
+      state.routePlaying = true;
+      renderRouteProgress();
+      notify("Bus departing REC Bijnor Gate (0%)");
+    }
+
+    setInterval(tickRouteProgress, 2200);
+
+    function renderMain() {
+      const { visible, current } = getActiveSpotlightBus();
+      const openSeats = getOpenSeatCount(current);
+
+      document.getElementById("busCodeTag").textContent = `${current.code} • LIVE TELEMETRY`;
+      document.getElementById("busDepartTime").textContent = current.time;
+      document.getElementById("busOperator").textContent = current.operator;
+      document.getElementById("busTicketPrice").textContent = current.fare;
+      document.getElementById("busDistance").textContent = current.dist;
+      document.getElementById("busPlate").textContent = current.plate;
+      document.getElementById("busEtaPill").textContent = `ETA ${state.eta} MIN`;
+
+      const track = document.getElementById("stopsTrack");
+      track.innerHTML = "";
+      current.stops.forEach(s => {
+        const d = document.createElement("div");
+        d.className = "stop-node" + (s.origin ? " origin" : "");
+        d.innerHTML = `${s.name}<small>${s.sub}</small>`;
+        track.appendChild(d);
+      });
+
+      renderRouteProgress(current);
+
+      const pct = Math.round(((42 - openSeats) / 42) * 100);
+      document.getElementById("seatText").textContent = `${openSeats} Seats Available (of 42)`;
+      document.getElementById("seatFill").style.width = `${pct}%`;
+
+      document.getElementById("queueNum").textContent = state.queueCount;
+      document.getElementById("extraBusBanner").classList.toggle("show", state.queueCount >= 25);
+
+      const qBtn = document.getElementById("queueBtn");
+      qBtn.textContent = state.joinedQueue ? "✅ Checked-In at Bay 1" : "✋ Check-In at Bay 1";
+      qBtn.classList.toggle("active", state.joinedQueue);
+
+      const up = document.getElementById("upcomingList");
+      up.innerHTML = "";
+      const others = visible.filter(b => b.origIdx !== current.origIdx);
+      document.getElementById("upcomingLabel").textContent = `${others.length} Scheduled`;
+
+      others.forEach(b => {
+        const row = document.createElement("div");
+        row.className = "bus-row";
+        row.innerHTML = `
+          <div>
+            <div style="font-size:13.5px; font-weight:900; color:#1e1b4b;">
+              ${b.time} <span style="color:#4f46e5; font-size:11px;">• ${b.code} (${b.fare})</span>
+            </div>
+            <div style="font-size:11.5px; color:#475569; margin-top:2px;">${b.routeLabel}</div>
+          </div>
+          <button type="button" class="quick-seat-cta" onclick="jumpToSeatBooking(${b.origIdx})">
+            💺 ${getOpenSeatCount(b)} Seats
+          </button>
+        `;
+        up.appendChild(row);
+      });
+    }
+
+    function renderSeatDeck() {
+      const bus = state.buses[state.seatBusIdx];
+      const windowOnly = document.getElementById("windowOnlyToggle").checked;
+      document.getElementById("seatDeckBusTitle").textContent = `${bus.code} • ${bus.time} (${bus.fare}/seat)`;
+
+      const grid = document.getElementById("seatDeckGrid");
+      grid.innerHTML = "";
+
+      for (let r = 1; r <= 9; r++) {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "seat-row";
+
+        const cols = [
+          { code: `${r}A`, type: "W", isWindow: true },
+          { code: `${r}B`, type: "A", isWindow: false },
+          null,
+          { code: `${r}C`, type: "A", isWindow: false },
+          { code: `${r}D`, type: "W", isWindow: true }
+        ];
+
+        cols.forEach(col => {
+          if (!col) {
+            const gap = document.createElement("div");
+            gap.className = "aisle-gap";
+            gap.textContent = r;
+            rowDiv.appendChild(gap);
+            return;
+          }
+          rowDiv.appendChild(createSeatButton(bus, col.code, col.type, col.isWindow, windowOnly));
+        });
+
+        grid.appendChild(rowDiv);
+      }
+
+      const rearDiv = document.createElement("div");
+      rearDiv.className = "seat-row rear-bench";
+      const rearCols = ["10A", "10B", "10C", "10D", "10E", "10F"];
+      rearCols.forEach((code, idx) => {
+        const isWin = idx === 0 || idx === 5;
+        rearDiv.appendChild(createSeatButton(bus, code, isWin ? "W" : "M", isWin, windowOnly));
+      });
+      grid.appendChild(rearDiv);
+
+      updateSeatSummary();
+    }
+
+    function createSeatButton(bus, code, typeTag, isWindow, windowOnly) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "seat-btn";
+
+      const isBooked = bus.booked.includes(code);
+      const isLadies = bus.ladies.includes(code);
+      const isSelected = state.selectedSeats.includes(code);
+
+      if (isWindow) btn.classList.add("is-window");
+      if (isLadies && !isBooked) btn.classList.add("is-ladies");
+      if (isBooked) btn.classList.add("is-booked");
+      if (isSelected) btn.classList.add("is-selected");
+      if (windowOnly && !isWindow && !isSelected) btn.classList.add("dimmed");
+
+      btn.innerHTML = `<span>${code}</span><span class="seat-type-tag">${isBooked ? "FULL" : typeTag}</span>`;
+
+      if (!isBooked) {
+        btn.onclick = () => toggleSeat(code, isWindow ? "Window" : (typeTag === "M" ? "Middle" : "Aisle"));
+      }
+      return btn;
+    }
+
+    function toggleSeat(code, posLabel) {
+      const idx = state.selectedSeats.indexOf(code);
+      if (idx >= 0) {
+        state.selectedSeats.splice(idx, 1);
+      } else {
+        if (state.selectedSeats.length >= 4) {
+          notify("Max 4 seats per student booking");
+          return;
+        }
+        state.selectedSeats.push(code);
+        notify(`Selected Seat ${code} (${posLabel})`);
+      }
+      renderSeatDeck();
+    }
+
+    function updateSeatSummary() {
+      const bus = state.buses[state.seatBusIdx];
+      const count = state.selectedSeats.length;
+      document.getElementById("selectedSeatBadge").textContent = `${count} Seat${count === 1 ? "" : "s"}`;
+
+      if (count === 0) {
+        document.getElementById("selectedSeatSummary").textContent = "Tap any open Window (W) or Aisle (A) seat";
+        document.getElementById("selectedFareSummary").textContent = "Total Fare: ₹0";
+      } else {
+        const labels = state.selectedSeats.map(s => {
+          const isWin = s.endsWith("A") || s.endsWith("D") || s === "10F";
+          return `${s} (${isWin ? "Window" : "Aisle"})`;
+        });
+        document.getElementById("selectedSeatSummary").textContent = labels.join(", ");
+        document.getElementById("selectedFareSummary").textContent = `Total Fare: ₹${count * bus.fareNum} (${bus.code})`;
+      }
+    }
+
+    function confirmSeatBooking() {
+      if (state.selectedSeats.length === 0) {
+        notify("Please select at least 1 seat on the bus map first!");
+        return;
+      }
+      const bus = state.buses[state.seatBusIdx];
+      const passenger = document.getElementById("passengerNameInput").value.trim() || "REC Student";
+      const labels = state.selectedSeats.map(s => {
+        const isWin = s.endsWith("A") || s.endsWith("D") || s === "10F";
+        return `${s} (${isWin ? "Window" : "Aisle"})`;
+      });
+
+      state.selectedSeats.forEach(s => {
+        if (!bus.booked.includes(s)) bus.booked.push(s);
+      });
+
+      const totalPaid = state.selectedSeats.length * bus.fareNum;
+      const passId = "REC-" + Math.floor(1000 + Math.random() * 9000);
+      state.lastBookedPassId = passId;
+
+      passRegistry[passId] = {
+        code: passId,
+        passenger,
+        route: `${bus.code} • ${bus.routeLabel}`,
+        seat: labels.join(", "),
+        fare: `₹${totalPaid} Paid`,
+        type: "E-Boarding Pass",
+        checkedInAt: null
+      };
+
+      document.getElementById("ticketSeatBig").textContent = `Seat ${labels.join(", ")}`;
+      document.getElementById("ticketRouteLine").textContent = `${bus.code} (${bus.time}) • ${bus.routeLabel} • ${bus.plate}`;
+      document.getElementById("ticketPassengerLine").textContent = `Passenger: ${passenger} • Paid ₹${totalPaid}`;
+      document.getElementById("ticketIdCode").textContent = `PASS ID: ${passId} • Verified Boarding Bay 1`;
+      document.getElementById("confirmedTicketCard").classList.add("show");
+
+      state.selectedSeats = [];
+      renderSeatDeck();
+      renderMain();
+      notify(`Seat confirmed! E-Boarding Pass ${passId} ready.`);
+    }
+
+    function verifyLastBookedPass() {
+      openTab("buses");
+      fillAndVerifyPass(state.lastBookedPassId);
+    }
+
+    function fillAndVerifyPass(code) {
+      const input = document.getElementById("conductorPassInput");
+      input.value = code;
+      verifyConductorPass();
+    }
+
+    function verifyConductorPass() {
+      const input = document.getElementById("conductorPassInput");
+      const resultBox = document.getElementById("conductorResultBox");
+      const raw = input.value.trim().toUpperCase();
+      input.value = raw;
+
+      if (!raw) {
+        resultBox.className = "conductor-result show invalid";
+        resultBox.innerHTML = `
+          <div style="font-weight:900;">⚠️ Enter a Pass ID first</div>
+          <div style="font-size:11px; margin-top:2px;">Try a valid code such as <strong>REC-8492</strong> or <strong>MST-8492</strong>.</div>
+        `;
+        return;
+      }
+
+      const record = passRegistry[raw];
+      if (!record) {
+        resultBox.className = "conductor-result show invalid";
+        resultBox.innerHTML = `
+          <div style="font-weight:900;">❌ INVALID PASS ID: ${escapeHtml(raw)}</div>
+          <div style="font-size:11px; margin-top:2px;">No active E-Boarding Pass or MST found. Check code (e.g. <strong>REC-8492</strong>) or book a seat first.</div>
+        `;
+        notify(`Pass ${raw} not found!`);
+        return;
+      }
+
+      const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (record.checkedInAt) {
+        resultBox.className = "conductor-result show duplicate";
+        resultBox.innerHTML = `
+          <div style="font-weight:900;">⚠️ ALREADY CHECKED IN • ${escapeHtml(record.code)}</div>
+          <div style="font-size:11.5px; margin-top:3px;">
+            <strong>${escapeHtml(record.passenger)}</strong> (${escapeHtml(record.type)})<br />
+            Verified earlier at <strong>${escapeHtml(record.checkedInAt)}</strong> • ${escapeHtml(record.route)}
+          </div>
+        `;
+        notify(`${raw} was already checked in at ${record.checkedInAt}`);
+        return;
+      }
+
+      record.checkedInAt = nowStr;
+      state.verifiedCount += 1;
+      document.getElementById("conductorVerifiedCount").textContent = `${state.verifiedCount} Checked-In`;
+
+      resultBox.className = "conductor-result show valid";
+      resultBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="color:#0f766e;">✅ VERIFIED &amp; CHECKED IN • ${escapeHtml(record.code)}</strong>
+          <span class="pill pill-teal">${escapeHtml(nowStr)}</span>
+        </div>
+        <div style="font-size:11.5px; margin-top:4px; line-height:1.4;">
+          <div><strong>Student:</strong> ${escapeHtml(record.passenger)}</div>
+          <div><strong>Route:</strong> ${escapeHtml(record.route)}</div>
+          <div><strong>Pass/Seat:</strong> ${escapeHtml(record.seat)} • ${escapeHtml(record.fare)}</div>
+        </div>
+      `;
+      notify(`Pass ${record.code} verified & checked in!`);
+    }
+
+    function renderMstCard() {
+      document.getElementById("mstNameVal").textContent = mstData.name;
+      document.getElementById("mstBranchVal").textContent = mstData.branch;
+      document.getElementById("mstCodeVal").textContent = mstData.code;
+      document.getElementById("mstValidityBadge").textContent = mstData.validMonth;
+      document.getElementById("mstExpiryVal").textContent = mstData.expiryText;
+      document.getElementById("mstRouteVal").textContent = mstData.route;
+
+      passRegistry[mstData.code] = {
+        ...(passRegistry[mstData.code] || {}),
+        code: mstData.code,
+        passenger: `${mstData.name} (${mstData.branch})`,
+        route: mstData.route,
+        seat: "Monthly Concession Pass",
+        fare: "Monthly MST Active",
+        type: "Student Monthly Pass (MST)",
+        checkedInAt: passRegistry[mstData.code] ? passRegistry[mstData.code].checkedInAt : null
+      };
+    }
+
+    function toggleMstEdit() {
+      const panel = document.getElementById("mstEditPanel");
+      const opening = !panel.classList.contains("show");
+      if (opening) {
+        document.getElementById("mstNameInput").value = mstData.name;
+        document.getElementById("mstBranchInput").value = mstData.branch;
+        document.getElementById("mstRouteInput").value = mstData.route;
+      }
+      panel.classList.toggle("show");
+    }
+
+    function saveMstDetails() {
+      const nameVal = document.getElementById("mstNameInput").value.trim() || DEFAULT_MST.name;
+      const branchVal = document.getElementById("mstBranchInput").value.trim() || DEFAULT_MST.branch;
+      const routeVal = document.getElementById("mstRouteInput").value || DEFAULT_MST.route;
+
+      mstData.name = nameVal;
+      mstData.branch = branchVal;
+      mstData.route = routeVal;
+
+      const seatPassengerInput = document.getElementById("passengerNameInput");
+      if (seatPassengerInput) {
+        seatPassengerInput.value = `${nameVal} (${branchVal})`;
+      }
+
+      renderMstCard();
+      document.getElementById("mstEditPanel").classList.remove("show");
+      notify("Digital Student Monthly Pass (MST) updated!");
+    }
+
+    function switchSeatBus(idx) {
+      state.seatBusIdx = Number(idx);
+      state.selectedSeats = [];
+      document.getElementById("confirmedTicketCard").classList.remove("show");
+      renderSeatDeck();
+    }
+
+    function jumpToSeatBooking(busIdx) {
+      document.getElementById("seatBusSelector").value = String(busIdx);
+      switchSeatBus(busIdx);
+      openTab("seats");
+    }
+
+    function connectRealGps() {
+      const heading = document.getElementById("userGpsHeading");
+      const coordsEl = document.getElementById("userGpsCoords");
+      const tag = document.getElementById("gpsLiveTag");
+
+      if (!navigator.geolocation) {
+        heading.textContent = "📡 Campus Bay 1 GPS Active";
+        coordsEl.textContent = "REC Bijnor Gate Bay 1 (29.1322° N, 78.2466° E) • Distance to Bay 1: 45 meters";
+        notify("GPS Telemetry Connected");
+        return;
+      }
+
+      heading.textContent = "⏳ Requesting Live GPS Satellites...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          const distKm = calcHaversineKm(pos.coords.latitude, pos.coords.longitude, 29.1322, 78.2466);
+          tag.textContent = "GPS LOCKED";
+          heading.textContent = `✅ Live Device GPS Connected (${lat}° N, ${lon}° E)`;
+          coordsEl.textContent = `Distance from REC Bijnor Bus Bay 1: ${distKm.toFixed(2)} km • Map centered on your location`;
+
+          const embedUrl = `https://maps.google.com/maps?q=${lat},${lon}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+          document.getElementById("fullMapFrame").src = embedUrl;
+          document.getElementById("miniMapFrame").src = embedUrl;
+          document.getElementById("externalGoogleMapsLink").href =
+            `https://www.google.com/maps/dir/?api=1&origin=${lat},${lon}&destination=Bijnor+Bus+Stand&travelmode=driving`;
+
+          notify("Live GPS locked onto Google Maps!");
+        },
+        () => {
+          tag.textContent = "BAY 1 ANCHOR";
+          heading.textContent = "📡 Campus Bay 1 GPS Anchor Active";
+          coordsEl.textContent = "REC Main Gate, Jaleelpur Road, Chandpur (29.1322° N, 78.2466° E) • Bus 1.4 km away";
+          notify("Connected to REC Gate Bus Bay 1 GPS");
+        },
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    }
+
+    function calcHaversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function setMapDestination(destName) {
+      const q = encodeURIComponent(destName + " Uttar Pradesh");
+      const embedUrl = `https://maps.google.com/maps?q=${q}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+      document.getElementById("fullMapFrame").src = embedUrl;
+      document.getElementById("miniMapFrame").src = embedUrl;
+      document.getElementById("fullMapRouteText").textContent = `Corridor: REC Bijnor → ${destName}`;
+      document.getElementById("miniMapSubtitle").textContent = `REC Bijnor → ${destName}`;
+      document.getElementById("externalGoogleMapsLink").href =
+        `https://www.google.com/maps/dir/?api=1&origin=Rajkiya+Engineering+College+Bijnor+Chandpur&destination=${encodeURIComponent(destName)}&travelmode=driving`;
+      notify(`Google Maps updated to ${destName}`);
+    }
+
+    function filterCorridor(corridor, btn) {
+      state.corridor = corridor;
+      document.querySelectorAll(".corridor-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderMain();
+    }
+
+    function toggleBusQueue() {
+      state.joinedQueue = !state.joinedQueue;
+      state.queueCount += state.joinedQueue ? 1 : -1;
+      renderMain();
+      notify(state.joinedQueue ? "Checked in at Bus Bay 1!" : "Checked out of Bay 1");
+    }
+
+    function triggerBusSurge() {
+      state.queueCount += 8;
+      renderMain();
+      openTab("buses");
+      notify("25+ Students waiting: Extra UPSRTC bus alert sent!");
+    }
+
+    function departBus() {
+      state.busIdx = (state.busIdx + 1) % state.buses.length;
+      state.queueCount = Math.max(4, state.queueCount - 14);
+      state.joinedQueue = false;
+      state.routeProgress = 8;
+      state.routePauseTicks = 0;
+      renderMain();
+      openTab("buses");
+      notify("Current bus departed! Next scheduled bus loaded.");
+    }
+
+    function resetAllDemo() {
+      state.buses = JSON.parse(JSON.stringify(BUS_DATA));
+      state.selectedSeats = [];
+      state.queueCount = 18;
+      state.joinedQueue = false;
+      state.busIdx = 0;
+      state.routeProgress = 36;
+      state.routePlaying = true;
+      state.routePauseTicks = 0;
+      state.verifiedCount = 0;
+      state.lastBookedPassId = "REC-8492";
+      mstData = { ...DEFAULT_MST };
+      passRegistry = createInitialPassRegistry();
+
+      document.getElementById("confirmedTicketCard").classList.remove("show");
+      document.getElementById("conductorPassInput").value = "";
+      document.getElementById("conductorVerifiedCount").textContent = "0 Checked-In";
+      const resBox = document.getElementById("conductorResultBox");
+      resBox.className = "conductor-result";
+      resBox.innerHTML = "";
+      document.getElementById("mstEditPanel").classList.remove("show");
+
+      renderMain();
+      renderSeatDeck();
+      renderMstCard();
+      notify("All seats, passes, route progress & queue reset!");
+    }
+
+    function renderTeam() {
+      const box = document.getElementById("memberList");
+      box.innerHTML = "";
+      teamMembers.forEach((m, i) => {
+        const row = document.createElement("div");
+        row.className = "member-row";
+        row.innerHTML = `
+          <div class="member-badge">${i + 1}</div>
+          <input class="member-input" type="text" value="${m.name.replace(/"/g, '&quot;')}" />
+          <span class="member-role">${m.role}</span>
+        `;
+        row.querySelector("input").addEventListener("change", e => {
+          teamMembers[i].name = e.target.value.trim() || `Teammate ${i + 1}`;
+          localStorage.setItem("rec_bus_team_v2", JSON.stringify(teamMembers));
+          notify("Saved teammate name!");
+        });
+        box.appendChild(row);
+      });
+    }
+
+    function openTab(tabName) {
+      document.querySelectorAll(".view-panel").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + tabName).classList.add("active");
+      document.getElementById("tabBtn-" + tabName).classList.add("active");
+    }
+
+    renderMain();
+    renderSeatDeck();
+    renderMstCard();
+    renderTeam();
+  </script>
+</body>
+</html>
