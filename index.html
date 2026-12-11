@@ -555,8 +555,8 @@
 
     .gps-btn {
       border: none;
-      border-radius: 11px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 10px 10px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
@@ -566,13 +566,135 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      width: 100%;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
-    .gps-btn-primary { background: var(--indigo-600); color: #ffffff; }
-    .gps-btn-maps {
-      background: var(--teal-50);
-      color: var(--teal-700);
-      border: 1px solid var(--teal-100);
+    .gps-btn:active { transform: scale(0.98); }
+    .gps-btn-green {
+      background: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
+    }
+    .gps-btn-green:hover { background: #15803d; }
+    .gps-btn-blue {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+    .gps-btn-blue:hover { background: #1d4ed8; }
+
+    .map-switch-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .map-switch-row.compact {
+      margin-bottom: 8px;
+      gap: 5px;
+    }
+
+    .map-switch-btn {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      color: #1e293b;
+      border-radius: 999px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .map-switch-row.compact .map-switch-btn {
+      padding: 6px 5px;
+      font-size: 10.5px;
+    }
+
+    .map-switch-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .map-switch-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+    }
+
+    @media (max-width: 390px) {
+      .map-switch-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .gps-btn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gps-mint-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .gps-mint-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .gps-mint-dist {
+      font-size: 14px;
+      font-weight: 900;
+      color: #065f46;
+      line-height: 1.25;
+    }
+
+    .gps-mint-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #047857;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gps-acc-badge {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gps-telemetry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .gps-telemetry-list .map-switch-btn {
+      border-radius: 10px;
+      text-align: left;
+      padding: 8px 11px;
     }
 
     .bay-card {
@@ -1530,15 +1652,41 @@
           <section class="gps-card">
             <div class="gps-header">
               <div>
-                <div class="panel-title">📍 Live Google Maps Corridor</div>
-                <div style="font-size:11px; color:#64748b;" id="miniMapSubtitle">REC Bijnor (Chandpur) → Bijnor Bus Stand</div>
+                <div class="panel-title">🛰️ Live Satellite Map • Chandpur &amp; REC</div>
+                <div style="font-size:11px; color:#64748b;" id="miniMapSubtitle">REC Bijnor Main Gate / Bus Bay 1 (29.1328, 78.2463)</div>
               </div>
               <button type="button" class="pill pill-indigo" style="border:none; cursor:pointer;" onclick="openTab('gps')">Full GPS →</button>
             </div>
-            <div class="map-embed-wrap" style="height:190px;">
-              <iframe id="miniMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                src="https://maps.google.com/maps?q=Rajkiya+Engineering+College+Bijnor+Chandpur&t=&z=14&ie=UTF8&iwloc=&output=embed">
+
+            <div class="map-switch-row compact" aria-label="Quick map view switch">
+              <button type="button" class="map-switch-btn" data-map-dest="chandpur" onclick="setMapDestination('chandpur')">🏙️ Chandpur</button>
+              <button type="button" class="map-switch-btn active" data-map-dest="campus" onclick="setMapDestination('campus')">📍 REC Bay 1</button>
+              <button type="button" class="map-switch-btn" data-map-dest="busstand" onclick="setMapDestination('busstand')">🚌 Bus Stand</button>
+              <button type="button" class="map-switch-btn" data-map-dest="bijnor" onclick="setMapDestination('bijnor')">🛣️ Bijnor</button>
+            </div>
+
+            <div class="map-embed-wrap" style="height:200px;">
+              <iframe id="miniMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="REC Bijnor and Chandpur Satellite Google Map"
+                src="https://maps.google.com/maps?q=29.1328,78.2463&t=h&z=15&ie=UTF8&iwloc=&output=embed">
               </iframe>
+            </div>
+
+            <div class="gps-mint-card">
+              <div class="gps-mint-main">
+                <div class="gps-mint-dist" id="miniGpsDistText">REC Bay 1 Ready (29.1328, 78.2463)</div>
+                <div class="gps-mint-sub" id="miniGpsStatusText">Tap Connect Live GPS • REC Bus Bay 1, Chandpur</div>
+              </div>
+              <span class="gps-acc-badge" id="miniGpsAccBadge">BAY 1 ANCHOR</span>
+            </div>
+
+            <div class="gps-btn-row">
+              <button type="button" class="gps-btn gps-btn-green" id="miniConnectGpsBtn" onclick="connectRealGps()">
+                Connect Live GPS
+              </button>
+              <a id="miniGoogleMapsLink" class="gps-btn gps-btn-blue" target="_blank" rel="noopener"
+                href="https://www.google.com/maps/dir/?api=1&destination=29.1328,78.2463&travelmode=driving&dir_action=navigate">
+                🧭 Open in Google Maps
+              </a>
             </div>
           </section>
 
@@ -1711,34 +1859,42 @@
         <section class="gps-card">
           <div class="gps-header">
             <div>
-              <h3 class="panel-title">🗺️ Live Google Maps Route & Bus GPS</h3>
+              <h3 class="panel-title">🛰️ Live Satellite Map • Chandpur &amp; REC Bijnor</h3>
               <div style="font-size:11.5px; color:#64748b;" id="fullMapRouteText">
-                Corridor: REC Bijnor (Jaleelpur Road, Chandpur) → Bijnor Bus Stand
+                REC Bijnor Main Gate / Bus Bay 1 • 29.1328, 78.2463
               </div>
             </div>
-            <span class="pill pill-teal" id="gpsLiveTag">GPS READY</span>
+            <span class="pill pill-teal" id="gpsLiveTag">BAY 1 ANCHOR</span>
           </div>
 
-          <div class="gps-status-box">
-            <div style="font-weight:900; color:#0f766e;" id="userGpsHeading">📡 Live Student & Bus Telemetry</div>
-            <div style="font-size:11.5px; color:#334155; margin-top:2px;" id="userGpsCoords">
-              Bus Bay 1 Anchor: 29.1322° N, 78.2466° E • Bus is 1.4 km away (Approaching Gate)
-            </div>
+          <div class="map-switch-row" aria-label="Switch Google Map destination">
+            <button type="button" class="map-switch-btn" data-map-dest="chandpur" onclick="setMapDestination('chandpur')">🏙️ Chandpur</button>
+            <button type="button" class="map-switch-btn active" data-map-dest="campus" onclick="setMapDestination('campus')">📍 REC Bay 1</button>
+            <button type="button" class="map-switch-btn" data-map-dest="busstand" onclick="setMapDestination('busstand')">🚌 Bus Stand</button>
+            <button type="button" class="map-switch-btn" data-map-dest="bijnor" onclick="setMapDestination('bijnor')">🛣️ Bijnor</button>
           </div>
 
           <div class="map-embed-wrap">
-            <iframe id="fullMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-              src="https://maps.google.com/maps?q=Rajkiya+Engineering+College+Bijnor+Chandpur&t=&z=14&ie=UTF8&iwloc=&output=embed">
+            <iframe id="fullMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="REC Bijnor Chandpur Live Satellite Google Map"
+              src="https://maps.google.com/maps?q=29.1328,78.2463&t=h&z=15&ie=UTF8&iwloc=&output=embed">
             </iframe>
           </div>
 
+          <div class="gps-mint-card">
+            <div class="gps-mint-main">
+              <div class="gps-mint-dist" id="userGpsHeading">REC Bay 1 Ready (29.1328, 78.2463)</div>
+              <div class="gps-mint-sub" id="userGpsCoords">Tap Connect Live GPS • REC Bus Bay 1, Chandpur</div>
+            </div>
+            <span class="gps-acc-badge" id="fullGpsAccBadge">BAY 1 ANCHOR</span>
+          </div>
+
           <div class="gps-btn-row">
-            <button type="button" class="gps-btn gps-btn-primary" onclick="connectRealGps()">
-              📍 Connect My Live Phone/PC GPS
+            <button type="button" class="gps-btn gps-btn-green" id="connectGpsBtn" onclick="connectRealGps()">
+              Connect Live GPS
             </button>
-            <a id="externalGoogleMapsLink" class="gps-btn gps-btn-maps" target="_blank" rel="noopener"
-              href="https://www.google.com/maps/dir/?api=1&origin=Rajkiya+Engineering+College+Bijnor+Chandpur&destination=Bijnor+Bus+Stand&travelmode=driving">
-              🧭 Open in Google Maps App ↗
+            <a id="externalGoogleMapsLink" class="gps-btn gps-btn-blue" target="_blank" rel="noopener"
+              href="https://www.google.com/maps/dir/?api=1&destination=29.1328,78.2463&travelmode=driving&dir_action=navigate">
+              🧭 Open in Google Maps
             </a>
           </div>
         </section>
@@ -1758,11 +1914,12 @@
               <strong style="color:#0d9488;" id="gpsBusSpeedText">38 km/h • 36% Completed</strong>
             </div>
             <div style="background:#f8fafc; padding:10px; border-radius:11px; border:1px solid #e2e8f0;">
-              <div style="color:#64748b; font-size:11px;">Switch Map Destination</div>
-              <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
-                <button type="button" class="corridor-pill" onclick="setMapDestination('Bijnor Bus Stand')">→ Bijnor Bus Stand (₹15)</button>
-                <button type="button" class="corridor-pill" onclick="setMapDestination('Chandpur Bijnor')">→ Chandpur Town (₹25)</button>
-                <button type="button" class="corridor-pill" onclick="setMapDestination('Najibabad Bus Stand')">→ Najibabad Stand (₹30)</button>
+              <div style="color:#64748b; font-size:11px;">Quick Corridor Directions</div>
+              <div class="gps-telemetry-list">
+                <button type="button" class="map-switch-btn" data-map-dest="chandpur" onclick="setMapDestination('chandpur')">🏙️ Chandpur City</button>
+                <button type="button" class="map-switch-btn active" data-map-dest="campus" onclick="setMapDestination('campus')">📍 REC Bus Bay 1 (29.1328, 78.2463)</button>
+                <button type="button" class="map-switch-btn" data-map-dest="busstand" onclick="setMapDestination('busstand')">🚌 Chandpur Bus Stand (6 km • ₹25)</button>
+                <button type="button" class="map-switch-btn" data-map-dest="bijnor" onclick="setMapDestination('bijnor')">🛣️ Bijnor Bus Stand (24 km • ₹15)</button>
               </div>
             </div>
           </div>
@@ -1971,7 +2128,57 @@
       routePauseTicks: 0,
       lastBookedPassId: "REC-8492",
       verifiedCount: 0,
+      mapDestKey: "campus",
+      userGps: null,
+      gpsWatchId: null,
       buses: JSON.parse(JSON.stringify(BUS_DATA))
+    };
+
+    const REC_BAY1 = {
+      name: "REC Bijnor Main Gate / Bus Bay 1",
+      shortName: "REC Bus Bay 1",
+      address: "Jaleelpur Road, Chandpur, Bijnor, UP",
+      lat: 29.1328,
+      lon: 78.2463
+    };
+
+    const MAP_DESTINATIONS = {
+      chandpur: {
+        key: "chandpur",
+        label: "Chandpur",
+        embedQuery: "Chandpur, Bijnor, Uttar Pradesh",
+        embedZoom: 14,
+        mapsDest: "Chandpur, Bijnor, Uttar Pradesh",
+        corridorText: "Chandpur City • Satellite View",
+        miniText: "Chandpur City • Satellite View"
+      },
+      campus: {
+        key: "campus",
+        label: "REC Bay 1",
+        embedQuery: "29.1328,78.2463",
+        embedZoom: 15,
+        mapsDest: "29.1328,78.2463",
+        corridorText: "REC Bijnor Main Gate / Bus Bay 1 • 29.1328, 78.2463",
+        miniText: "REC Bijnor Main Gate / Bus Bay 1 (29.1328, 78.2463)"
+      },
+      busstand: {
+        key: "busstand",
+        label: "Bus Stand",
+        embedQuery: "Chandpur Bus Stand, Bijnor, Uttar Pradesh",
+        embedZoom: 15,
+        mapsDest: "Chandpur Bus Stand, Bijnor, Uttar Pradesh",
+        corridorText: "Chandpur Bus Stand • 6 km from REC Bay 1",
+        miniText: "Chandpur Bus Stand • 6 km from REC Bay 1"
+      },
+      bijnor: {
+        key: "bijnor",
+        label: "Bijnor",
+        embedQuery: "Bijnor Bus Stand, Bijnor, Uttar Pradesh",
+        embedZoom: 14,
+        mapsDest: "Bijnor Bus Stand, Bijnor, Uttar Pradesh",
+        corridorText: "Bijnor Bus Stand • 24 km via Haldaur",
+        miniText: "Bijnor Bus Stand • 24 km via Haldaur"
+      }
     };
 
     let teamMembers = JSON.parse(localStorage.getItem("rec_bus_team_v2") || "null") || JSON.parse(JSON.stringify(DEFAULT_TEAM));
@@ -2436,43 +2643,144 @@
       openTab("seats");
     }
 
-    function connectRealGps() {
-      const heading = document.getElementById("userGpsHeading");
-      const coordsEl = document.getElementById("userGpsCoords");
+    function buildGoogleMapsEmbedUrl(query, zoom = 15) {
+      return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=h&z=${zoom}&ie=UTF8&iwloc=&output=embed`;
+    }
+
+    function setGpsButtonLabels(isConnected) {
+      const label = isConnected ? "✅ GPS Connected • Refresh" : "Connect Live GPS";
+      const fullBtn = document.getElementById("connectGpsBtn");
+      const miniBtn = document.getElementById("miniConnectGpsBtn");
+      if (fullBtn) fullBtn.textContent = label;
+      if (miniBtn) miniBtn.textContent = label;
+    }
+
+    function setGpsStatusDisplay(distText, subText, badgeText, tagText) {
+      const fullDist = document.getElementById("userGpsHeading");
+      const fullSub = document.getElementById("userGpsCoords");
+      const fullBadge = document.getElementById("fullGpsAccBadge");
+      const miniDist = document.getElementById("miniGpsDistText");
+      const miniSub = document.getElementById("miniGpsStatusText");
+      const miniBadge = document.getElementById("miniGpsAccBadge");
       const tag = document.getElementById("gpsLiveTag");
 
+      if (fullDist) fullDist.textContent = distText;
+      if (fullSub) fullSub.textContent = subText;
+      if (fullBadge) fullBadge.textContent = badgeText;
+      if (miniDist) miniDist.textContent = distText;
+      if (miniSub) miniSub.textContent = subText;
+      if (miniBadge) miniBadge.textContent = badgeText;
+      if (tag && tagText) tag.textContent = tagText;
+    }
+
+    function updateGoogleMapsDirectionsLinks() {
+      const destCfg = MAP_DESTINATIONS[state.mapDestKey] || MAP_DESTINATIONS.campus;
+      const originParam = state.userGps
+        ? `&origin=${encodeURIComponent(`${state.userGps.lat.toFixed(6)},${state.userGps.lon.toFixed(6)}`)}`
+        : "";
+
+      const dirUrl = `https://www.google.com/maps/dir/?api=1${originParam}&destination=${encodeURIComponent(destCfg.mapsDest)}&travelmode=driving&dir_action=navigate`;
+      const fullLink = document.getElementById("externalGoogleMapsLink");
+      const miniLink = document.getElementById("miniGoogleMapsLink");
+      if (fullLink) fullLink.href = dirUrl;
+      if (miniLink) miniLink.href = dirUrl;
+    }
+
+    function applyLiveGpsPosition(pos, recenterMap) {
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      const acc = Math.max(1, Math.round(pos.coords.accuracy || 15));
+      const distKm = calcHaversineKm(lat, lon, REC_BAY1.lat, REC_BAY1.lon);
+      const distMeters = Math.round(distKm * 1000);
+
+      let distLabel;
+      let subLabel;
+      if (distMeters <= 120) {
+        distLabel = `${distMeters} m (At Bay 1!)`;
+        subLabel = `You are near REC Bus Bay 1 • ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      } else if (distKm < 1) {
+        distLabel = `${distMeters} m (${distKm.toFixed(2)} km)`;
+        subLabel = `You are near REC Bus Bay 1 • ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      } else {
+        distLabel = `${distKm.toFixed(2)} km to REC Bay 1`;
+        subLabel = `Live GPS to REC Bus Bay 1 • ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      }
+
+      const accBadge = `LIVE ±${acc}m`;
+      const tagText = distKm < 1 ? `LIVE • ${distMeters} m` : `LIVE • ${distKm.toFixed(2)} km`;
+
+      state.userGps = { lat, lon, distKm, accuracy: acc };
+      setGpsStatusDisplay(distLabel, subLabel, accBadge, tagText);
+      setGpsButtonLabels(true);
+
+      if (recenterMap) {
+        const embedUrl = buildGoogleMapsEmbedUrl(`${lat.toFixed(6)},${lon.toFixed(6)}`, 16);
+        document.getElementById("fullMapFrame").src = embedUrl;
+        document.getElementById("miniMapFrame").src = embedUrl;
+      }
+
+      updateGoogleMapsDirectionsLinks();
+    }
+
+    function connectRealGps() {
       if (!navigator.geolocation) {
-        heading.textContent = "📡 Campus Bay 1 GPS Active";
-        coordsEl.textContent = "REC Bijnor Gate Bay 1 (29.1322° N, 78.2466° E) • Distance to Bay 1: 45 meters";
-        notify("GPS Telemetry Connected");
+        setGpsStatusDisplay(
+          "REC Bay 1 Ready (29.1328, 78.2463)",
+          "Geolocation unsupported in this browser • Chandpur",
+          "BAY 1 ANCHOR",
+          "BAY 1 ANCHOR"
+        );
+        setGpsButtonLabels(false);
+        updateGoogleMapsDirectionsLinks();
+        notify("Geolocation not supported; using REC Bay 1 anchor");
         return;
       }
 
-      heading.textContent = "⏳ Requesting Live GPS Satellites...";
+      if (state.gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(state.gpsWatchId);
+        state.gpsWatchId = null;
+      }
+
+      setGpsStatusDisplay(
+        "Locating your GPS...",
+        "Requesting live coordinates near REC Bus Bay 1",
+        "SCANNING",
+        "LOCATING..."
+      );
+
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          const lat = pos.coords.latitude.toFixed(5);
-          const lon = pos.coords.longitude.toFixed(5);
-          const distKm = calcHaversineKm(pos.coords.latitude, pos.coords.longitude, 29.1322, 78.2466);
-          tag.textContent = "GPS LOCKED";
-          heading.textContent = `✅ Live Device GPS Connected (${lat}° N, ${lon}° E)`;
-          coordsEl.textContent = `Distance from REC Bijnor Bus Bay 1: ${distKm.toFixed(2)} km • Map centered on your location`;
+          applyLiveGpsPosition(pos, true);
+          const distM = Math.round(state.userGps.distKm * 1000);
+          notify(
+            distM < 1000
+              ? `Live GPS locked: ${distM} m from REC Bus Bay 1`
+              : `Live GPS locked: ${state.userGps.distKm.toFixed(2)} km from REC Bus Bay 1`
+          );
 
-          const embedUrl = `https://maps.google.com/maps?q=${lat},${lon}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-          document.getElementById("fullMapFrame").src = embedUrl;
-          document.getElementById("miniMapFrame").src = embedUrl;
-          document.getElementById("externalGoogleMapsLink").href =
-            `https://www.google.com/maps/dir/?api=1&origin=${lat},${lon}&destination=Bijnor+Bus+Stand&travelmode=driving`;
+          state.gpsWatchId = navigator.geolocation.watchPosition(
+            (updatedPos) => applyLiveGpsPosition(updatedPos, false),
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+          );
+        },
+        (err) => {
+          state.userGps = null;
+          let reason = "Location unavailable";
+          if (err && err.code === 1) reason = "Location permission denied";
+          else if (err && err.code === 3) reason = "GPS request timed out";
 
-          notify("Live GPS locked onto Google Maps!");
+          setGpsStatusDisplay(
+            "REC Bay 1 Anchor (29.1328, 78.2463)",
+            `${reason} • Centered on REC Bus Bay 1, Chandpur`,
+            "BAY 1 ANCHOR",
+            "BAY 1 ANCHOR"
+          );
+          setGpsButtonLabels(false);
+          updateGoogleMapsDirectionsLinks();
+          notify(`${reason}; centered on REC Bay 1`);
         },
-        () => {
-          tag.textContent = "BAY 1 ANCHOR";
-          heading.textContent = "📡 Campus Bay 1 GPS Anchor Active";
-          coordsEl.textContent = "REC Main Gate, Jaleelpur Road, Chandpur (29.1322° N, 78.2466° E) • Bus 1.4 km away";
-          notify("Connected to REC Gate Bus Bay 1 GPS");
-        },
-        { enableHighAccuracy: true, timeout: 7000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
       );
     }
 
@@ -2486,16 +2794,32 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function setMapDestination(destName) {
-      const q = encodeURIComponent(destName + " Uttar Pradesh");
-      const embedUrl = `https://maps.google.com/maps?q=${q}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+    function setMapDestination(destKeyOrName, opts = {}) {
+      const legacyLookup = {
+        "Chandpur Bijnor": "chandpur",
+        "Chandpur Bus Stand": "busstand",
+        "Bijnor Bus Stand": "bijnor"
+      };
+      const key = MAP_DESTINATIONS[destKeyOrName]
+        ? destKeyOrName
+        : (legacyLookup[destKeyOrName] || "campus");
+      const cfg = MAP_DESTINATIONS[key];
+      state.mapDestKey = key;
+
+      const embedUrl = buildGoogleMapsEmbedUrl(cfg.embedQuery, cfg.embedZoom);
       document.getElementById("fullMapFrame").src = embedUrl;
       document.getElementById("miniMapFrame").src = embedUrl;
-      document.getElementById("fullMapRouteText").textContent = `Corridor: REC Bijnor → ${destName}`;
-      document.getElementById("miniMapSubtitle").textContent = `REC Bijnor → ${destName}`;
-      document.getElementById("externalGoogleMapsLink").href =
-        `https://www.google.com/maps/dir/?api=1&origin=Rajkiya+Engineering+College+Bijnor+Chandpur&destination=${encodeURIComponent(destName)}&travelmode=driving`;
-      notify(`Google Maps updated to ${destName}`);
+      document.getElementById("fullMapRouteText").textContent = cfg.corridorText;
+      document.getElementById("miniMapSubtitle").textContent = cfg.miniText;
+
+      document.querySelectorAll(".map-switch-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mapDest === key);
+      });
+
+      updateGoogleMapsDirectionsLinks();
+      if (!opts.silent) {
+        notify(`Satellite map switched to ${cfg.label}`);
+      }
     }
 
     function filterCorridor(corridor, btn) {
@@ -2541,6 +2865,19 @@
       state.routePauseTicks = 0;
       state.verifiedCount = 0;
       state.lastBookedPassId = "REC-8492";
+      if (state.gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(state.gpsWatchId);
+        state.gpsWatchId = null;
+      }
+      state.userGps = null;
+      setGpsStatusDisplay(
+        "REC Bay 1 Ready (29.1328, 78.2463)",
+        "Tap Connect Live GPS • REC Bus Bay 1, Chandpur",
+        "BAY 1 ANCHOR",
+        "BAY 1 ANCHOR"
+      );
+      setGpsButtonLabels(false);
+      setMapDestination("campus", { silent: true });
       mstData = { ...DEFAULT_MST };
       passRegistry = createInitialPassRegistry();
 
