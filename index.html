@@ -528,22 +528,81 @@
     }
 
     .map-embed-wrap {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      height: 230px;
+      height: 320px;
       border-radius: 14px;
       overflow: hidden;
       border: 1.5px solid var(--indigo-100);
       background: #e2e8f0;
+      pointer-events: auto;
+      touch-action: auto;
     }
 
     @media (min-width: 920px) {
-      .map-embed-wrap { height: 310px; }
+      .map-embed-wrap { height: 360px; }
     }
 
     .map-embed-wrap iframe {
+      position: relative;
+      z-index: 2;
+      display: block;
       width: 100%;
       height: 100%;
       border: 0;
+      pointer-events: auto;
+      touch-action: auto;
+    }
+
+    .map-overlay-badge,
+    .map-decorative-overlay {
+      pointer-events: none;
+    }
+
+    .gps-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .map-zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .map-zoom-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .map-zoom-btn:hover { background: #e2e8f0; }
+
+    .map-zoom-val {
+      font-size: 10px;
+      font-weight: 800;
+      color: #475569;
+      padding: 0 4px;
+      min-width: 26px;
+      text-align: center;
     }
 
     .gps-btn-row {
@@ -1655,7 +1714,14 @@
                 <div class="panel-title">🛰️ Live Satellite Map • Chandpur &amp; REC</div>
                 <div style="font-size:11px; color:#64748b;" id="miniMapSubtitle">REC Bijnor Main Gate / Bus Bay 1 (29.1328, 78.2463)</div>
               </div>
-              <button type="button" class="pill pill-indigo" style="border:none; cursor:pointer;" onclick="openTab('gps')">Full GPS →</button>
+              <div class="gps-header-actions">
+                <div class="map-zoom-controls" aria-label="Quick map zoom">
+                  <button type="button" class="map-zoom-btn" onclick="adjustMapZoom(-1)" title="Zoom out">−</button>
+                  <span class="map-zoom-val" id="miniZoomLevel">15x</span>
+                  <button type="button" class="map-zoom-btn" onclick="adjustMapZoom(1)" title="Zoom in">+</button>
+                </div>
+                <button type="button" class="pill pill-indigo" style="border:none; cursor:pointer;" onclick="openTab('gps')">Full GPS →</button>
+              </div>
             </div>
 
             <div class="map-switch-row compact" aria-label="Quick map view switch">
@@ -1665,8 +1731,9 @@
               <button type="button" class="map-switch-btn" data-map-dest="bijnor" onclick="setMapDestination('bijnor')">🛣️ Bijnor</button>
             </div>
 
-            <div class="map-embed-wrap" style="height:200px;">
-              <iframe id="miniMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="REC Bijnor and Chandpur Satellite Google Map"
+            <div class="map-embed-wrap">
+              <iframe id="miniMapFrame" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+                style="pointer-events:auto;" title="REC Bijnor and Chandpur Satellite Google Map"
                 src="https://maps.google.com/maps?q=29.1328,78.2463&t=h&z=15&ie=UTF8&iwloc=&output=embed">
               </iframe>
             </div>
@@ -1864,7 +1931,14 @@
                 REC Bijnor Main Gate / Bus Bay 1 • 29.1328, 78.2463
               </div>
             </div>
-            <span class="pill pill-teal" id="gpsLiveTag">BAY 1 ANCHOR</span>
+            <div class="gps-header-actions">
+              <div class="map-zoom-controls" aria-label="Quick map zoom">
+                <button type="button" class="map-zoom-btn" onclick="adjustMapZoom(-1)" title="Zoom out">−</button>
+                <span class="map-zoom-val" id="fullZoomLevel">15x</span>
+                <button type="button" class="map-zoom-btn" onclick="adjustMapZoom(1)" title="Zoom in">+</button>
+              </div>
+              <span class="pill pill-teal" id="gpsLiveTag">BAY 1 ANCHOR</span>
+            </div>
           </div>
 
           <div class="map-switch-row" aria-label="Switch Google Map destination">
@@ -1875,7 +1949,8 @@
           </div>
 
           <div class="map-embed-wrap">
-            <iframe id="fullMapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="REC Bijnor Chandpur Live Satellite Google Map"
+            <iframe id="fullMapFrame" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+              style="pointer-events:auto;" title="REC Bijnor Chandpur Live Satellite Google Map"
               src="https://maps.google.com/maps?q=29.1328,78.2463&t=h&z=15&ie=UTF8&iwloc=&output=embed">
             </iframe>
           </div>
@@ -2129,6 +2204,8 @@
       lastBookedPassId: "REC-8492",
       verifiedCount: 0,
       mapDestKey: "campus",
+      mapZoom: 15,
+      mapCenterQuery: "29.1328,78.2463",
       userGps: null,
       gpsWatchId: null,
       buses: JSON.parse(JSON.stringify(BUS_DATA))
@@ -2647,6 +2724,26 @@
       return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=h&z=${zoom}&ie=UTF8&iwloc=&output=embed`;
     }
 
+    function syncZoomReadouts() {
+      const text = `${state.mapZoom}x`;
+      const miniZoom = document.getElementById("miniZoomLevel");
+      const fullZoom = document.getElementById("fullZoomLevel");
+      if (miniZoom) miniZoom.textContent = text;
+      if (fullZoom) fullZoom.textContent = text;
+    }
+
+    function adjustMapZoom(delta) {
+      const nextZoom = Math.max(10, Math.min(19, (state.mapZoom || 15) + delta));
+      if (nextZoom === state.mapZoom) return;
+      state.mapZoom = nextZoom;
+      const cfg = MAP_DESTINATIONS[state.mapDestKey] || MAP_DESTINATIONS.campus;
+      const query = state.mapCenterQuery || cfg.embedQuery;
+      const embedUrl = buildGoogleMapsEmbedUrl(query, state.mapZoom);
+      document.getElementById("fullMapFrame").src = embedUrl;
+      document.getElementById("miniMapFrame").src = embedUrl;
+      syncZoomReadouts();
+    }
+
     function setGpsButtonLabels(isConnected) {
       const label = isConnected ? "✅ GPS Connected • Refresh" : "Connect Live GPS";
       const fullBtn = document.getElementById("connectGpsBtn");
@@ -2714,9 +2811,13 @@
       setGpsButtonLabels(true);
 
       if (recenterMap) {
-        const embedUrl = buildGoogleMapsEmbedUrl(`${lat.toFixed(6)},${lon.toFixed(6)}`, 16);
+        const gpsQuery = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+        state.mapCenterQuery = gpsQuery;
+        state.mapZoom = 16;
+        const embedUrl = buildGoogleMapsEmbedUrl(gpsQuery, state.mapZoom);
         document.getElementById("fullMapFrame").src = embedUrl;
         document.getElementById("miniMapFrame").src = embedUrl;
+        syncZoomReadouts();
       }
 
       updateGoogleMapsDirectionsLinks();
@@ -2805,12 +2906,15 @@
         : (legacyLookup[destKeyOrName] || "campus");
       const cfg = MAP_DESTINATIONS[key];
       state.mapDestKey = key;
+      state.mapCenterQuery = cfg.embedQuery;
+      state.mapZoom = cfg.embedZoom;
 
-      const embedUrl = buildGoogleMapsEmbedUrl(cfg.embedQuery, cfg.embedZoom);
+      const embedUrl = buildGoogleMapsEmbedUrl(cfg.embedQuery, state.mapZoom);
       document.getElementById("fullMapFrame").src = embedUrl;
       document.getElementById("miniMapFrame").src = embedUrl;
       document.getElementById("fullMapRouteText").textContent = cfg.corridorText;
       document.getElementById("miniMapSubtitle").textContent = cfg.miniText;
+      syncZoomReadouts();
 
       document.querySelectorAll(".map-switch-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.mapDest === key);
